@@ -792,6 +792,13 @@ pub enum ClientCommand {
         #[arg(long = "allow-subscription")]
         allowed_subscriptions: Vec<String>,
 
+        /// Read allowed GraphQL subscription queries from a file.
+        ///
+        /// The file must contain one complete GraphQL subscription query per line. Empty lines
+        /// and lines starting with `#` are ignored.
+        #[arg(long = "allow-subscriptions")]
+        allowed_subscriptions_file: Option<PathBuf>,
+
         /// Set a minimum TTL (in seconds) for a subscription query's cached result.
         /// When set, invalidations that arrive before the TTL expires are deferred
         /// until the remaining time elapses. Format: `Name=Secs`.

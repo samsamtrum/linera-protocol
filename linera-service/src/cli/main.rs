@@ -1275,7 +1275,8 @@ impl Runnable for Job {
                 task_retry_delay_secs,
                 read_only,
                 query_cache_size,
-                allowed_subscriptions,
+                mut allowed_subscriptions,
+                allowed_subscriptions_file,
                 subscription_ttls,
                 pause,
             } => {
@@ -1344,6 +1345,22 @@ impl Runnable for Job {
                     query_cache_size.is_none() || !options.client_options.long_lived_services,
                     "--query-cache-size is incompatible with --long-lived-services"
                 );
+
+                if let Some(path) = allowed_subscriptions_file {
+                    let contents = std::fs::read_to_string(&path).with_context(|| {
+                        format!(
+                            "Failed to read allowed subscriptions from {}",
+                            path.display()
+                        )
+                    })?;
+                    allowed_subscriptions.extend(
+                        contents
+                            .lines()
+                            .map(str::trim)
+                            .filter(|line| !line.is_empty() && !line.starts_with('#'))
+                            .map(str::to_owned),
+                    );
+                }
 
                 let query_subscriptions = if allowed_subscriptions.is_empty() {
                     None
